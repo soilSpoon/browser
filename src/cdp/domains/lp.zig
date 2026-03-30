@@ -18,14 +18,18 @@
 
 const std = @import("std");
 const lp = @import("lightpanda");
+
+const CDP = @import("../CDP.zig");
+const Node = @import("../Node.zig");
+
+const DOMNode = @import("../../browser/webapi/Node.zig");
+
 const markdown = lp.markdown;
 const SemanticTree = lp.SemanticTree;
 const interactive = lp.interactive;
 const structured_data = lp.structured_data;
-const Node = @import("../Node.zig");
-const DOMNode = @import("../../browser/webapi/Node.zig");
 
-pub fn processMessage(cmd: anytype) !void {
+pub fn processMessage(cmd: *CDP.Command) !void {
     const action = std.meta.stringToEnum(enum {
         getMarkdown,
         getSemanticTree,
@@ -51,7 +55,7 @@ pub fn processMessage(cmd: anytype) !void {
     }
 }
 
-fn getSemanticTree(cmd: anytype) !void {
+fn getSemanticTree(cmd: *CDP.Command) !void {
     const Params = struct {
         format: ?enum { text } = null,
         prune: ?bool = null,
@@ -96,7 +100,7 @@ fn getSemanticTree(cmd: anytype) !void {
     }, .{});
 }
 
-fn getMarkdown(cmd: anytype) !void {
+fn getMarkdown(cmd: *CDP.Command) !void {
     const Params = struct {
         nodeId: ?Node.Id = null,
     };
@@ -119,7 +123,7 @@ fn getMarkdown(cmd: anytype) !void {
     }, .{});
 }
 
-fn getInteractiveElements(cmd: anytype) !void {
+fn getInteractiveElements(cmd: *CDP.Command) !void {
     const Params = struct {
         nodeId: ?Node.Id = null,
     };
@@ -141,7 +145,7 @@ fn getInteractiveElements(cmd: anytype) !void {
     }, .{});
 }
 
-fn getStructuredData(cmd: anytype) !void {
+fn getStructuredData(cmd: *CDP.Command) !void {
     const bc = cmd.browser_context orelse return error.NoBrowserContext;
     const page = bc.session.currentPage() orelse return error.PageNotLoaded;
 
@@ -156,7 +160,7 @@ fn getStructuredData(cmd: anytype) !void {
     }, .{});
 }
 
-fn detectForms(cmd: anytype) !void {
+fn detectForms(cmd: *CDP.Command) !void {
     const bc = cmd.browser_context orelse return error.NoBrowserContext;
     const page = bc.session.currentPage() orelse return error.PageNotLoaded;
 
@@ -173,7 +177,7 @@ fn detectForms(cmd: anytype) !void {
     }, .{});
 }
 
-fn clickNode(cmd: anytype) !void {
+fn clickNode(cmd: *CDP.Command) !void {
     const Params = struct {
         nodeId: ?Node.Id = null,
         backendNodeId: ?Node.Id = null,
@@ -194,7 +198,7 @@ fn clickNode(cmd: anytype) !void {
     return cmd.sendResult(.{}, .{});
 }
 
-fn fillNode(cmd: anytype) !void {
+fn fillNode(cmd: *CDP.Command) !void {
     const Params = struct {
         nodeId: ?Node.Id = null,
         backendNodeId: ?Node.Id = null,
@@ -216,7 +220,7 @@ fn fillNode(cmd: anytype) !void {
     return cmd.sendResult(.{}, .{});
 }
 
-fn scrollNode(cmd: anytype) !void {
+fn scrollNode(cmd: *CDP.Command) !void {
     const Params = struct {
         nodeId: ?Node.Id = null,
         backendNodeId: ?Node.Id = null,
@@ -244,7 +248,7 @@ fn scrollNode(cmd: anytype) !void {
     return cmd.sendResult(.{}, .{});
 }
 
-fn waitForSelector(cmd: anytype) !void {
+fn waitForSelector(cmd: *CDP.Command) !void {
     const Params = struct {
         selector: []const u8,
         timeout: ?u32 = null,
